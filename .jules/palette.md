@@ -1,0 +1,3 @@
+## 2024-05-19 - Centralized Tailwind Focus Ring Accessibility
+**Learning:** When adding Tailwind `focus-visible` classes (like `focus-visible:ring-lime-400`) programmatically via JavaScript to ensure keyboard accessibility, you must write out the full string literal in the JS file so that Tailwind's JIT compiler correctly detects and compiles them into the CSS payload.
+**Action:** Use standard JavaScript iteration (like `querySelectorAll(...).forEach()`) to inject literal string classes (`"focus-visible:ring-2"`, etc.) onto interactive custom UI components and buttons.
