@@ -1,0 +1,4 @@
+## 2024-05-24 - XSS Obfuscation in Custom HTML Sanitizers
+**Vulnerability:** XSS via URL obfuscation using control characters and `\uFFFD`.
+**Learning:** `DOMParser` translates null characters to `\uFFFD`, and attackers can use whitespace or control characters (`[\x00-\x20]`) inside attribute values (like `href`) to bypass prefix checks like `value.startsWith("javascript:")`.
+**Prevention:** When maintaining custom HTML sanitizers, explicitly strip control characters (`[\x00-\x20]`) and the Unicode replacement character (`\uFFFD`) before checking attribute values against malicious protocol prefixes (`javascript:`, `data:`, `vbscript:`).
