@@ -1,0 +1,4 @@
+## 2024-03-22 - [XSS Bypass in Custom HTML Sanitizer]
+**Vulnerability:** A custom `sanitizeHTML` function attempted to filter dangerous URI schemes (`javascript:`, `data:`) by checking if attribute values started with them, but attackers could bypass this using embedded control characters (`\x01`, `\t`), null bytes (which `DOMParser` converts to `\uFFFD`), or leading spaces (e.g., `java&#x09;script:` or `jav a script:`).
+**Learning:** Browsers often ignore these characters when evaluating URIs, so a simple `.startsWith()` check is insufficient for security filtering. `DOMParser` parses null characters (`\x00`) into the Unicode replacement character (`\uFFFD`), creating another bypass vector if not handled.
+**Prevention:** Always strip control characters, spaces (`[\x00-\x20]`), and the replacement character (`\uFFFD`) from attribute values before validating them against malicious prefixes. Also, include legacy schemes like `vbscript:` in the blocklist.
