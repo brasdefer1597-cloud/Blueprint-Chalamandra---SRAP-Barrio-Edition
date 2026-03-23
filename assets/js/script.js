@@ -63,7 +63,9 @@ const modalMessage = document.getElementById("modal-message");
 
 function sanitizeHTML(html) {
   const doc = new DOMParser().parseFromString(html, "text/html");
-  const dangerousTags = doc.querySelectorAll("script, iframe, object, embed, base, form, math, svg");
+  const dangerousTags = doc.querySelectorAll(
+    "script, iframe, object, embed, base, form, math, svg",
+  );
   dangerousTags.forEach((el) => el.remove());
   const allElements = doc.querySelectorAll("*");
   allElements.forEach((el) => {
@@ -71,7 +73,12 @@ function sanitizeHTML(html) {
       const attr = el.attributes[i];
       const name = attr.name.toLowerCase();
       const value = attr.value.trim().toLowerCase();
-      if (name.startsWith("on") || name === "srcdoc" || value.startsWith("javascript:") || value.startsWith("data:")) {
+      if (
+        name.startsWith("on") ||
+        name === "srcdoc" ||
+        value.startsWith("javascript:") ||
+        value.startsWith("data:")
+      ) {
         el.removeAttribute(attr.name);
       }
     }
@@ -105,13 +112,37 @@ function showPaywallModal() {
 }
 
 function updateScores() {
-  insightCounter.textContent = gameState.insightPoints;
-  const totalActivity = Object.keys(gameState.collectedSteps).length + gameState.epicDisasterLevel + Object.keys(gameState.collectedHats).length;
-  const flowControl = totalActivity > 0 ? (gameState.insightPoints / totalActivity).toFixed(2) : 0;
-  if (metricDisaster) metricDisaster.textContent = gameState.epicDisasterLevel;
+  // ⚡ Bolt: Cache DOM properties to prevent unnecessary layout thrashing and re-renders
+  const currentInsight = String(gameState.insightPoints);
+  if (insightCounter.textContent !== currentInsight) {
+    insightCounter.textContent = currentInsight;
+  }
+
+  const totalActivity =
+    Object.keys(gameState.collectedSteps).length +
+    gameState.epicDisasterLevel +
+    Object.keys(gameState.collectedHats).length;
+  const flowControl =
+    totalActivity > 0
+      ? (gameState.insightPoints / totalActivity).toFixed(2)
+      : "0";
+
+  if (metricDisaster) {
+    const currentDisaster = String(gameState.epicDisasterLevel);
+    if (metricDisaster.textContent !== currentDisaster) {
+      metricDisaster.textContent = currentDisaster;
+    }
+  }
+
   if (metricFlow) {
-    metricFlow.textContent = flowControl;
-    metricFlow.className = flowControl > 1.5 ? "text-lime-400" : "text-yellow-400";
+    const currentFlowStr = String(flowControl);
+    if (metricFlow.textContent !== currentFlowStr) {
+      metricFlow.textContent = currentFlowStr;
+    }
+    const targetClass = flowControl > 1.5 ? "text-lime-400" : "text-yellow-400";
+    if (metricFlow.className !== targetClass) {
+      metricFlow.className = targetClass;
+    }
   }
 }
 
@@ -121,7 +152,10 @@ function updateNavigation() {
     const isLocked = !gameState.unlockedLevels[level];
     if (btn) {
       btn.classList.toggle("nav-locked", isLocked);
-      btn.classList.toggle("nav-active", parseInt(level) === gameState.currentLevel);
+      btn.classList.toggle(
+        "nav-active",
+        parseInt(level) === gameState.currentLevel,
+      );
       btn.disabled = isLocked;
     }
   });
@@ -163,7 +197,10 @@ function renderLevel(level) {
       showPaywallModal();
       return;
     }
-    showCustomAlert(`¡Calma, carnal! El Nivel ${level} está bloqueado.`, "Acceso Restringido");
+    showCustomAlert(
+      `¡Calma, carnal! El Nivel ${level} está bloqueado.`,
+      "Acceso Restringido",
+    );
     return;
   }
   gameState.currentLevel = level;
@@ -190,7 +227,8 @@ function applyCombo(points) {
   const now = Date.now();
   const timeDiff = (now - gameState.lastActivityTime) / 1000; // in seconds
 
-  if (timeDiff < 60) { // If less than a minute between activities
+  if (timeDiff < 60) {
+    // If less than a minute between activities
     gameState.comboCount++;
   } else {
     gameState.comboCount = 1;
@@ -233,18 +271,33 @@ const RITUALS = {
     execute: () => {
       gameState.epicDisasterLevel += 1;
       const roll = Math.random();
-      if (roll < 0.3) return { points: 5, message: "¡**SUPER INSIGHT**! El error te dio una visión épica." };
-      if (roll < 0.5) return { points: -2, message: "¡**CHAOS FEEDBACK**! El caos te recordó que el aprendizaje duele." };
-      return { points: 1, message: "¡Orale! Ganaste insight por atreverte al caos." };
-    }
+      if (roll < 0.3)
+        return {
+          points: 5,
+          message: "¡**SUPER INSIGHT**! El error te dio una visión épica.",
+        };
+      if (roll < 0.5)
+        return {
+          points: -2,
+          message:
+            "¡**CHAOS FEEDBACK**! El caos te recordó que el aprendizaje duele.",
+        };
+      return {
+        points: 1,
+        message: "¡Orale! Ganaste insight por atreverte al caos.",
+      };
+    },
   },
   fiesta: {
     title: "🌮 Fiesta Estratégica",
     execute: () => {
       gameState.epicDisasterLevel += 2;
-      return { points: 2, message: "¡Fiesta completa! Desastre Épico incrementa." };
-    }
-  }
+      return {
+        points: 2,
+        message: "¡Fiesta completa! Desastre Épico incrementa.",
+      };
+    },
+  },
 };
 
 function startChaosRitual(ritualType) {
@@ -266,7 +319,10 @@ function checkMandalaSynergy() {
       const bonus = 10;
       gameState.insightPoints += bonus;
       gameState.hatSequence = [];
-      showCustomAlert(`🎉 ¡SINERGIA CHALAMANDRA! 🎉 BONUS: +${bonus} Insights.`, "¡ÉPICO COMBO!");
+      showCustomAlert(
+        `🎉 ¡SINERGIA CHALAMANDRA! 🎉 BONUS: +${bonus} Insights.`,
+        "¡ÉPICO COMBO!",
+      );
       updateScores();
       return true;
     }
@@ -279,7 +335,8 @@ function revealHatInsight(element, hatType, insightText) {
   const points = 3;
   if (gameState.collectedHats[hatType]) {
     element.classList.toggle("hat-revealed", !isRevealed);
-    if (gameState.hatSequence[gameState.hatSequence.length - 1] !== hatType) gameState.hatSequence.push(hatType);
+    if (gameState.hatSequence[gameState.hatSequence.length - 1] !== hatType)
+      gameState.hatSequence.push(hatType);
     checkMandalaSynergy();
     return;
   }
@@ -287,7 +344,10 @@ function revealHatInsight(element, hatType, insightText) {
   gameState.collectedHats[hatType] = true;
   gameState.hatSequence.push(hatType);
   element.classList.add("hat-revealed");
-  showCustomAlert(`¡Sombrero **${hatType.toUpperCase()}** activado! +${gained} Insights.<br/><br/>**Tarea:** ${insightText}`, "Mandala Activo");
+  showCustomAlert(
+    `¡Sombrero **${hatType.toUpperCase()}** activado! +${gained} Insights.<br/><br/>**Tarea:** ${insightText}`,
+    "Mandala Activo",
+  );
   checkMandalaSynergy();
   updateScores();
   updateHatVisual(element);
