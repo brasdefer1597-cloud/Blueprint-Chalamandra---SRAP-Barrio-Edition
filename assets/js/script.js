@@ -70,8 +70,9 @@ function sanitizeHTML(html) {
     for (let i = el.attributes.length - 1; i >= 0; i--) {
       const attr = el.attributes[i];
       const name = attr.name.toLowerCase();
-      const value = attr.value.trim().toLowerCase();
-      if (name.startsWith("on") || name === "srcdoc" || value.startsWith("javascript:") || value.startsWith("data:")) {
+      // Strip control characters and unicode replacement character
+      const value = attr.value.replace(/[\x00-\x20\uFFFD]+/g, "").trim().toLowerCase();
+      if (name.startsWith("on") || name === "srcdoc" || value.startsWith("javascript:") || value.startsWith("data:") || value.startsWith("vbscript:")) {
         el.removeAttribute(attr.name);
       }
     }
