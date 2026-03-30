@@ -1,0 +1,4 @@
+💡 What: Added DOM dirty checking to updateScores in script.js.
+🎯 Why: To prevent unnecessary DOM repaints and reflows when the values haven't changed.
+📊 Impact: Reduces browser rendering overhead during frequent updates.
+🔬 Measurement: Run the tests, they should pass.
